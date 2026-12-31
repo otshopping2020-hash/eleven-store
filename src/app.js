@@ -152,7 +152,7 @@ ${cart.length ? `<div class="dr-f"><div class="progress">${S.freeQty ? (n >= S.f
     if (!f) return;
     f.gov.onchange = () => { const x = fee(f.gov.value); $("#shipLine").textContent = x === null ? "—" : x === 0 ? t("مجاني", "Free") : money(x); $("#totLine").textContent = money(sum + (x || 0)); };
     f.onsubmit = e => { e.preventDefault(); submit(f, (e.submitter && e.submitter.value) || "site"); };
-    fbq("track", "InitiateCheckout", { currency: "EGP", value: sum, num_items: n });
+    fbq("track", "InitiateCheckout", { currency: "EGP", value: sum, num_items: n, content_type: "product_group", content_ids: [...new Set(cart.map(i => i.h))] });
     if (focus) f.name.focus();
   }
   async function submit(f, mode) {
@@ -170,7 +170,7 @@ ${cart.length ? `<div class="dr-f"><div class="progress">${S.freeQty ? (n >= S.f
     if (mode === "site" && !(res && res.ok)) return fail(t("حصلت مشكلة في إرسال الطلب. جرّب تاني، أو كمّل الطلب على واتساب.", "Something went wrong. Try again, or complete on WhatsApp."));
     const ship = res && res.ok ? res.shipping : (fee(fd.gov) || 0), sub = res && res.ok ? res.subtotal : subtotal(), n = count();
     const lines = cart.map((i, k) => `${k + 1}) ${i.ta}\n   ${[i.c && "اللون: " + (COLOR_AR[i.c.toLowerCase()] || i.c), i.s && "المقاس: " + i.s].filter(Boolean).join(" - ")} × ${i.qty} = ${i.p * i.qty} ج.م`).join("\n");
-    fbq("track", "Purchase", { currency: "EGP", value: sub + ship, num_items: n });
+    fbq("track", "Purchase", { currency: "EGP", value: sub + ship, num_items: n, content_type: "product_group", content_ids: [...new Set(cart.map(i => i.h))], contents: cart.map(i => ({ id: i.h, quantity: i.qty, item_price: i.p })) }, res && res.ok ? { eventID: "order-" + res.order } : undefined);
     const items = cart.slice();
     cart = []; saveCart();
     if (mode === "wa") {
