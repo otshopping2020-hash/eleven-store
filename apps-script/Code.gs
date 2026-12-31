@@ -64,7 +64,7 @@ function doPost(e) {
       updates.push([idx + 2, row[cQ]]);
       const price = Number(row[cP]) || 0;
       count += qty; sub += price * qty;
-      lines.push(`${titles[it.h] || it.h} | ${[it.color, it.size].filter(Boolean).join(' / ')} × ${qty} = ${price * qty}`);
+      lines.push((titles[it.h] || it.h) + ' | ' + [it.color, it.size].filter(Boolean).join(' / ') + ' × ' + qty + ' = ' + (price * qty));
     });
     if (short.length) return json_({ ok: false, error: 'stock', items: short });
     updates.forEach(([r, q]) => vt.sh.getRange(r, cQ + 1).setValue(q));
