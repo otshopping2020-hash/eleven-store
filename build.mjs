@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 // Builds the Eleven static store into ./dist from the Google Sheet (API_URL) or data/snapshot.json.
 import fs from "node:fs";
 import path from "node:path";
@@ -190,7 +191,9 @@ function feed(M) {
   for (const p of M.products) for (const v of p.v) {
     const img = (p.img.find(i => i.c && i.c === v.c) || p.img[0] || { src: "" }).src;
     const abs = s => s.startsWith("http") ? s : M.site + s;
-    rows.push([[p.h, v.c, v.s].filter(Boolean).join("-").replace(/\s+/g, "_"), p.h, `${p.ta}${v.c ? " - " + colorAr(v.c) : ""}${v.s ? " - " + v.s : ""}`, strip(p.da || p.d).slice(0, 4900) || p.ta, v.q > 0 ? "in stock" : "out of stock", "new", `${v.cp > v.p ? v.cp : v.p}.00 EGP`, v.cp > v.p ? `${v.p}.00 EGP` : "", `${M.site}/products/${p.h}/`, img ? abs(img) : "", p.img.filter(i => i.src !== img).slice(0, 5).map(i => abs(i.src)).join(","), "Eleven", v.c ? colorAr(v.c) : "", v.s, p.c.includes("kids-fashion") ? "unisex" : p.c.some(h => /women/.test(h)) ? "female" : p.c.some(h => /^men-/.test(h)) ? "male" : "unisex", p.c.includes("kids-fashion") ? "kids" : "adult", "Apparel & Accessories > Clothing"]);
+    const rawId = [p.h, v.c, v.s].filter(Boolean).join("-").replace(/\s+/g, "_");
+    const fid = rawId.length <= 50 ? rawId : rawId.slice(0, 41) + "-" + crypto.createHash("md5").update(rawId).digest("hex").slice(0, 8);
+    rows.push([fid, p.h.length <= 50 ? p.h : p.h.slice(0, 41) + "-" + crypto.createHash("md5").update(p.h).digest("hex").slice(0, 8), `${p.ta}${v.c ? " - " + colorAr(v.c) : ""}${v.s ? " - " + v.s : ""}`, strip(p.da || p.d).slice(0, 4900) || p.ta, v.q > 0 ? "in stock" : "out of stock", "new", `${v.cp > v.p ? v.cp : v.p}.00 EGP`, v.cp > v.p ? `${v.p}.00 EGP` : "", `${M.site}/products/${p.h}/`, img ? abs(img) : "", p.img.filter(i => i.src !== img).slice(0, 5).map(i => abs(i.src)).join(","), "Eleven", v.c ? colorAr(v.c) : "", v.s, p.c.includes("kids-fashion") ? "unisex" : p.c.some(h => /women/.test(h)) ? "female" : p.c.some(h => /^men-/.test(h)) ? "male" : "unisex", p.c.includes("kids-fashion") ? "kids" : "adult", "Apparel & Accessories > Clothing"]);
   }
   return rows.map(r => r.map(csvCell).join(",")).join("\n");
 }
