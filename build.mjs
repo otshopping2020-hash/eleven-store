@@ -93,10 +93,12 @@ ${pixel}${head}
 <div class="sp"></div><a class="logo" href="/" aria-label="Eleven">ELEVEN</a><div class="sp"></div>
 <button class="icon-btn plain" id="langBtn" type="button">${T("EN", "ع")}</button>
 <button class="icon-btn" id="cartBtn" type="button" aria-label="Cart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span class="cart-count" id="cartCount">0</span></button>
-</div></div></header>
+</div>
+<nav class="mainnav" aria-label="القائمة"><a href="/" aria-current="${active === "home"}">${T("الرئيسية", "Home")}</a>${M.menu.map(c => `<a href="/collections/${c.h}/" aria-current="${active === c.h}">${T(esc(c.ar), esc(c.en))}</a>`).join("")}</nav>
+</div></header>
 ${marquee(M.mq1 ? [M.mq1, M.freeQty ? `اشترِ ${M.freeQty} قطع والشحن عليك مجاني` : ""].filter(Boolean) : (M.freeQty ? [`اشترِ ${M.freeQty} قطع والشحن عليك مجاني`, "توصيل لكل مصر"] : []), M.mq1l, "mq-top")}
 <nav class="menu-drawer" id="menuDrawer" aria-hidden="true" aria-label="Menu"><div class="dr-h"><span class="logo">ELEVEN</span><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
-<ul><li><a href="/">${T("الرئيسية", "Home")}</a></li>${M.menu.map(c => `<li><a href="/collections/${c.h}/" aria-current="${active === c.h}">${T(esc(c.ar), esc(c.en))}</a></li>`).join("")}</ul>
+<ul><li><a href="/"><span class="mi-img mi-home">E</span><span>${T("الرئيسية", "Home")}</span><span class="chev">‹</span></a></li>${M.menu.map(c => { const p = M.products.find(x => x.c.includes(c.h) && x.img[0]); return `<li><a href="/collections/${c.h}/" aria-current="${active === c.h}">${p ? `<img class="mi-img" src="${esc(p.img[0].src)}" alt="" loading="lazy">` : `<span class="mi-img"></span>`}<span>${T(esc(c.ar), esc(c.en))}</span><span class="chev">‹</span></a></li>`; }).join("")}</ul>
 <p class="menu-sub">${T("كل الأقسام", "All collections")}</p><div class="menu-chips">${M.cols.filter(c => !c.menu).map(c => `<a class="chip" href="/collections/${c.h}/">${T(esc(c.ar), esc(c.en))}</a>`).join("")}</div>
 <p class="menu-sub"><a href="https://wa.me/${M.wa}" target="_blank" rel="noopener">${T("كلّمنا على واتساب", "Chat on WhatsApp")}</a></p></nav>
 <div class="search-panel" id="searchPanel" aria-hidden="true"><div class="wrap"><div class="search-row"><input type="search" id="searchInput" placeholder="ابحث عن منتج... / Search" autocomplete="off"><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div><div id="searchResults" class="search-results"></div></div></div>
@@ -139,7 +141,7 @@ function home(M) {
     if (!list.length) continue;
     html += carousel(T(esc(c.ar), esc(c.en)), `/collections/${c.h}/`, list.slice(0, 12), list.length);
   }
-  return layout(M, { title: "Eleven | هوديز قطن 100% بخامة وتقفيل الأوريجنال", desc: "Eleven: هوديز رجالي وحريمي وأطفال قطن 100%، تصميمات جديدة وأندية رياضية وعربيات. توصيل لكل مصر.", canonical: "/", body: html, full: true });
+  return layout(M, { title: "Eleven | هوديز قطن 100% بخامة وتقفيل الأوريجنال", desc: "Eleven: هوديز رجالي وحريمي وأطفال قطن 100%، تصميمات جديدة وأندية رياضية وعربيات. توصيل لكل مصر.", canonical: "/", body: html, full: true, active: "home" });
 }
 
 function collection(M, c) {
