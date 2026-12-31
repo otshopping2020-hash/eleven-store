@@ -41,7 +41,7 @@ function model(d) {
     return { h, ta: p["الاسم بالعربي"] || h, t: p["الاسم بالإنجليزي"] || p["الاسم بالعربي"] || h, c: String(p["الأقسام"] || "").split(/[,،]/).map(s => s.trim()).filter(Boolean), da: p["الوصف بالعربي"] || "", d: p["الوصف بالإنجليزي"] || "", order: num(p["الترتيب"]) || 999, v, img, min, inStock: avail.length > 0, colors: [...new Set(v.map(x => x.c).filter(Boolean))], sizes: [...new Set(v.map(x => x.s).filter(Boolean))] };
   }).filter(p => p.v.length).sort((a, b) => a.order - b.order);
   const shipping = d.shipping.map(r => ({ g: String(r["المحافظة"]).trim(), p: num(r["سعر الشحن"]) })).filter(r => r.g);
-  return { S, site, cols, menu: cols.filter(c => c.menu).sort((a, b) => a.menuOrder - b.menuOrder), products, shipping, mq1: String(S.marquee_1 || "").trim(), mq1l: String(S.marquee_1_link || "").trim(), mq2: String(S.marquee_2 || "").trim(), mq2l: String(S.marquee_2_link || "").trim(), heroText: String(S.hero_text || "").trim(), heroVideos: String(S.hero_videos || "").split(",").map(x => x.trim()).filter(Boolean).map(imgUrl), wa: String(S.whatsapp || "201055462277").replace(/\D/g, ""), freeQty: num(S.free_shipping_qty), pixel: String(S.meta_pixel_id || "").replace(/\D/g, "") };
+  return { S, site, cols, menu: cols.filter(c => c.menu).sort((a, b) => a.menuOrder - b.menuOrder), products, shipping, mq1: String(S.marquee_1 || "").trim(), mq1l: String(S.marquee_1_link || "").trim(), mq2: String(S.marquee_2 || "").trim(), mq2l: String(S.marquee_2_link || "").trim(), heroText: String(S.hero_text || "").trim(), heroVideos: String(S.hero_videos || "").split(",").map(x => x.trim()).filter(Boolean).map(imgUrl), wa: String(S.whatsapp || "201055462277").replace(/\D/g, ""), freeQty: num(S.free_shipping_qty), pixel: String(S.meta_pixel_id || "").replace(/\D/g, ""), gtag: String(S.google_tag_id || "").split(",").map(x => x.trim()).filter(x => /^(AW|G|GT)-[A-Z0-9]+$/i.test(x)) };
 }
 
 const money = n => `${Number(n).toLocaleString("en-US")} ج.م`;
@@ -66,6 +66,7 @@ function card(p) {
 }
 
 function layout(M, { title, desc, canonical, body, head = "", active = "", og = "", full = false }) {
+  const gtagJs = M.gtag.length ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${M.gtag[0]}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());${M.gtag.map(id => `gtag('config','${id}');`).join("")}</script>` : "";
   const pixel = M.pixel ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${M.pixel}');fbq('track','PageView');</script>` : "";
   const store = { wa: M.wa, freeQty: M.freeQty, api: API_URL, shipping: M.shipping };
   return `<!DOCTYPE html>
@@ -82,7 +83,7 @@ function layout(M, { title, desc, canonical, body, head = "", active = "", og = 
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v=${V}">
 <script>try{var l=localStorage.getItem("eleven-lang");if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}</script>
-${pixel}${head}
+${gtagJs}${pixel}${head}
 </head>
 <body>
 <header><div class="wrap"><div class="hd">

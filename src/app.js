@@ -8,6 +8,7 @@
   const COLOR_AR = { black: "أسود", white: "أبيض", burgundy: "برجندي", "emerald green": "أخضر زمردي", green: "أخضر", "dark green": "أخضر غامق", navy: "كحلي", red: "أحمر", beige: "بيج", brown: "بني", indigo: "أزرق غامق", blue: "أزرق", grey: "رمادي", gray: "رمادي", rose: "روز", "rose gold": "روز جولد", limestone: "كريمي", olive: "زيتي", pink: "بينك", purple: "موف" };
   const cName = c => (ar() ? COLOR_AR[String(c).toLowerCase()] || c : c);
   const fbq = (...a) => { try { window.fbq && window.fbq(...a); } catch (e) {} };
+  const gt = (...a) => { try { window.gtag && window.gtag(...a); } catch (e) {} };
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   let cart = store.get("eleven-cart2", []);
   const saveCart = () => { store.set("eleven-cart2", cart); $("#cartCount").textContent = cart.reduce((s, i) => s + i.qty, 0); };
@@ -30,6 +31,7 @@
     $("#addBtn").onclick = () => { if (addToCart()) toast(t("اتضافت للسلة", "Added to cart")); };
     $("#nowBtn").onclick = () => { if (addToCart()) openCart(true); };
     fbq("track", "ViewContent", { content_ids: [P.h], content_type: "product_group", currency: "EGP", value: Math.min(...P.v.map(v => v.p)) });
+    gt("event", "view_item", { currency: "EGP", value: Math.min(...P.v.map(v => v.p)), items: [{ item_id: P.h, item_name: P.t }] });
     renderProduct();
     if (S.api) fetch(S.api + "?action=stock&h=" + encodeURIComponent(P.h)).then(r => r.json()).then(list => {
       if (!Array.isArray(list)) return;
@@ -66,6 +68,7 @@
     if (ex) ex.qty = n; else cart.push({ key, h: P.h, c: v.c, s: v.s, p: v.p, qty: n, ta: P.ta, t: P.t, img: (P.img.find(i => i.c && i.c === v.c) || P.img[0] || {}).src });
     saveCart();
     fbq("track", "AddToCart", { content_ids: [P.h], content_type: "product_group", currency: "EGP", value: v.p * qty });
+    gt("event", "add_to_cart", { currency: "EGP", value: v.p * qty, items: [{ item_id: P.h, item_name: P.t, price: v.p, quantity: qty }] });
     return true;
   }
 
@@ -129,7 +132,7 @@ ${qa.colors.length ? `<div class="opt"><div class="opt-l">${t("اللون", "Col
   function addItem(p, v, n) {
     const key = [p.h, v.c, v.s].join("|"), ex = cart.find(i => i.key === key), q = Math.min(v.q, (ex ? ex.qty : 0) + n);
     if (ex) ex.qty = q; else cart.push({ key, h: p.h, c: v.c, s: v.s, p: v.p, qty: q, ta: p.ta, t: p.t, img: (p.img.find(i => i.c && i.c === v.c) || p.img[0] || {}).src });
-    saveCart(); fbq("track", "AddToCart", { content_ids: [p.h], content_type: "product_group", currency: "EGP", value: v.p * n });
+    saveCart(); fbq("track", "AddToCart", { content_ids: [p.h], content_type: "product_group", currency: "EGP", value: v.p * n }); gt("event", "add_to_cart", { currency: "EGP", value: v.p * n, items: [{ item_id: p.h, price: v.p, quantity: n }] });
   }
 
   /* cart + checkout */
@@ -152,6 +155,7 @@ ${cart.length ? `<div class="dr-f"><div class="progress">${S.freeQty ? (n >= S.f
     if (!f) return;
     f.gov.onchange = () => { const x = fee(f.gov.value); $("#shipLine").textContent = x === null ? "—" : x === 0 ? t("مجاني", "Free") : money(x); $("#totLine").textContent = money(sum + (x || 0)); };
     f.onsubmit = e => { e.preventDefault(); submit(f, (e.submitter && e.submitter.value) || "site"); };
+    gt("event", "begin_checkout", { currency: "EGP", value: sum, items: cart.map(i => ({ item_id: i.h, price: i.p, quantity: i.qty })) });
     fbq("track", "InitiateCheckout", { currency: "EGP", value: sum, num_items: n, content_type: "product_group", content_ids: [...new Set(cart.map(i => i.h))] });
     if (focus) f.name.focus();
   }
@@ -171,6 +175,7 @@ ${cart.length ? `<div class="dr-f"><div class="progress">${S.freeQty ? (n >= S.f
     const ship = res && res.ok ? res.shipping : (fee(fd.gov) || 0), sub = res && res.ok ? res.subtotal : subtotal(), n = count();
     const lines = cart.map((i, k) => `${k + 1}) ${i.ta}\n   ${[i.c && "اللون: " + (COLOR_AR[i.c.toLowerCase()] || i.c), i.s && "المقاس: " + i.s].filter(Boolean).join(" - ")} × ${i.qty} = ${i.p * i.qty} ج.م`).join("\n");
     fbq("track", "Purchase", { currency: "EGP", value: sub + ship, num_items: n, content_type: "product_group", content_ids: [...new Set(cart.map(i => i.h))], contents: cart.map(i => ({ id: i.h, quantity: i.qty, item_price: i.p })) }, res && res.ok ? { eventID: "order-" + res.order } : undefined);
+    gt("event", "purchase", { transaction_id: res && res.ok ? String(res.order) : undefined, currency: "EGP", value: sub + ship, shipping: ship, items: cart.map(i => ({ item_id: i.h, item_name: i.t, price: i.p, quantity: i.qty })) });
     const items = cart.slice();
     cart = []; saveCart();
     if (mode === "wa") {
