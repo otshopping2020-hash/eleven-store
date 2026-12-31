@@ -58,13 +58,10 @@ function carousel(title, href, list, count) {
 }
 function card(p) {
   const im = p.img[0];
-  let rot = [];
-  if (p.colors.length > 1) {
-    const byColor = p.colors.map(c => p.img.find(i => i.c === c)).filter(Boolean);
-    rot = (byColor.length > 1 ? byColor : p.img).map(i => i.src);
-    rot = [...new Set(rot)];
-  }
-  return `<a class="card" href="/products/${p.h}/"><div class="ph"${rot.length > 1 ? ` data-rot="${esc(rot.join("|"))}"` : ""}>${im ? `<img src="${esc(rot[0] || im.src)}" alt="${esc(p.ta)}" loading="lazy">` : ""}${p.min.cp > p.min.p ? `<span class="badge">${T("خصم", "Sale")}</span>` : ""}${!p.inStock ? `<span class="badge" style="background:#6E6A63">${T("خلصت", "Sold out")}</span>` : `<button type="button" class="qa" data-h="${p.h}" aria-label="أضف للسلة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/><path d="M12 12v5M9.5 14.5h5"/></svg></button>`}</div><h3>${T(esc(p.ta), esc(p.t))}</h3>${price(p.min)}</a>`;
+  const byColor = p.colors.map(c => p.img.find(i => i.c === c)).filter(Boolean);
+  const list = [...new Set([...byColor, ...p.img].map(i => i.src))].slice(0, 5);
+  const imgs = list.map((s, i) => `<img src="${esc(s)}" alt="${i ? "" : esc(p.ta)}" loading="lazy"${i ? ' aria-hidden="true"' : ""}>`).join("");
+  return `<a class="card" href="/products/${p.h}/"><div class="ph"${list.length > 1 ? " data-slides" : ""}>${im ? `<div class="slides">${imgs}</div>` : ""}${p.min.cp > p.min.p ? `<span class="badge">${T("خصم", "Sale")}</span>` : ""}${!p.inStock ? `<span class="badge" style="background:#6E6A63">${T("خلصت", "Sold out")}</span>` : `<button type="button" class="qa" data-h="${p.h}" aria-label="أضف للسلة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/><path d="M12 12v5M9.5 14.5h5"/></svg></button>`}</div><h3>${T(esc(p.ta), esc(p.t))}</h3>${price(p.min)}</a>`;
 }
 
 function layout(M, { title, desc, canonical, body, head = "", active = "", og = "", full = false }) {
@@ -104,10 +101,12 @@ ${marquee(M.mq1 ? [M.mq1, M.freeQty ? `اشترِ ${M.freeQty} قطع والشح
 <div class="search-panel" id="searchPanel" aria-hidden="true"><div class="wrap"><div class="search-row"><input type="search" id="searchInput" placeholder="ابحث عن منتج... / Search" autocomplete="off"><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div><div id="searchResults" class="search-results"></div></div></div>
 <main${full ? ' class="home"' : ' class="wrap"'}>${body}</main>
 <footer><div class="wrap cols">
-<div><h4>${T("عن Eleven", "About Eleven")}</h4><p>${T("براند مصري بيعمل هوديز قطن 100% بخامة وتقفيل الأوريجنال، وبيطبع تصميمك الخاص لو عايز.", "An Egyptian brand making 100% cotton hoodies with original-grade fabric and finishing, plus custom prints on request.")}</p></div>
-<div><h4>${T("تواصل معانا", "Contact us")}</h4><p><a href="https://wa.me/${M.wa}" target="_blank" rel="noopener" dir="ltr">+${M.wa.replace(/^20/, "20 ")}</a></p></div>
-<div><h4>${T("السياسات", "Policies")}</h4><p>${T("التوصيل من 2 لـ 5 أيام عمل لكل محافظات مصر", "Delivery in 2 to 5 business days across Egypt")}</p><p>${T("الاستبدال خلال 14 يوم من الاستلام", "Exchanges within 14 days of delivery")}</p></div>
-</div></footer>
+<div><span class="logo f-logo">ELEVEN</span><p>${T("ستايل بيتكلم. وجودة بتعيش. هوديز قطن 100% بخامة وتقفيل الأوريجنال.", "Style that speaks. Quality that lasts. 100% cotton hoodies with original-grade fabric and finishing.")}</p><p class="f-tag">ELEVEN — Wear Your Identity.</p></div>
+<div><h4>${T("تسوّق", "Shop")}</h4><ul class="f-links">${[...M.menu, ...M.cols.filter(c => ["men-winter-collection", "women-winter-collection"].includes(c.h))].map(c => `<li><a href="/collections/${c.h}/">${T(esc(c.ar), esc(c.en))}</a></li>`).join("")}</ul></div>
+<div><h4>${T("عن Eleven", "About us")}</h4><ul class="f-links"><li><a href="/pages/about-us/">${T("عن Eleven", "About us")}</a></li><li><a href="/pages/send-e-mail/">${T("تواصل معانا", "Contact us")}</a></li><li><a href="/pages/exchange-policy/">${T("سياسة الشحن والاستبدال", "Shipping policy")}</a></li><li><a href="/pages/privacy-policy/">${T("سياسة الخصوصية", "Privacy policy")}</a></li><li><a href="/pages/sizing-chart/">${T("جدول المقاسات", "Size chart")}</a></li></ul></div>
+<div><h4>${T("تواصل معانا", "Contact us")}</h4><ul class="f-links"><li><a href="https://wa.me/${M.wa}" target="_blank" rel="noopener">${T("واتساب", "WhatsApp")}: <bdo dir="ltr">+${M.wa.replace(/^20/, "20 ")}</bdo></a></li><li><a href="mailto:${PG.contact.email}" dir="ltr">${PG.contact.email}</a></li><li>${T(PG.contact.hours_ar, PG.contact.hours_en)}</li><li>${T(PG.contact.addr_ar, PG.contact.addr_en)}</li></ul></div>
+</div>
+<div class="wrap f-bottom"><span>© ${new Date().getFullYear()} Eleven</span><span class="f-pol"><a href="/policies/refund-policy/">${T("الاستبدال والاسترجاع", "Refund policy")}</a><a href="/pages/privacy-policy/">${T("الخصوصية", "Privacy policy")}</a><a href="/pages/exchange-policy/">${T("الشحن", "Shipping policy")}</a><a href="/pages/send-e-mail/">${T("بيانات التواصل", "Contact information")}</a><a href="/policies/legal-notice/">${T("بيانات قانونية", "Legal notice")}</a></span></div></footer>
 <a class="wa-float" href="https://wa.me/${M.wa}?text=${encodeURIComponent("أهلاً Eleven، عايز أسأل عن منتج")}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg></a>
 <div class="scrim" id="scrim"></div><aside class="drawer" id="drawer" aria-hidden="true"></aside><div class="toast" id="toast" role="status"></div>
 <script>window.STORE=${JSON.stringify(store).replace(/</g, "\\u003c")};</script>
@@ -166,13 +165,22 @@ ${p.colors.length ? `<div class="opt"><div class="opt-l">${T("اللون", "Colo
 <div class="opt"><div class="opt-l">${T("الكمية", "Quantity")}</div><div class="qty"><button type="button" id="qm" aria-label="-">−</button><span id="qv">1</span><button type="button" id="qp" aria-label="+">+</button></div></div>
 <div class="stock-note" id="stockNote">${p.inStock ? "" : T("المنتج ده خلص حاليًا", "This item is sold out")}</div>
 <div class="buy"><button type="button" class="btn" id="addBtn">${T("أضف للسلة", "Add to cart")}</button><button type="button" class="btn wa" id="nowBtn">${T("اطلب الآن", "Order now")}</button></div>
-<div class="ship"><div class="box"><h3>${T("التوصيل", "Delivery")}</h3><p>${T("من 2 لـ 5 أيام عمل لكل محافظات مصر", "2 to 5 business days across Egypt")}</p></div><div class="box"><h3>${T("الاستبدال", "Exchanges")}</h3><p>${T("خلال 14 يوم من الاستلام", "Within 14 days of delivery")}</p></div></div>
+<div class="ship"><div class="box"><h3>${T("التوصيل", "Delivery")}</h3><p>${T(`لكل محافظات مصر، والشحن مجاني لما تشتري ${M.freeQty} قطع`, `To every governorate in Egypt, free shipping on ${M.freeQty} pieces`)} <a href="/pages/exchange-policy/">${T("أسعار الشحن", "Shipping prices")}</a></p></div><div class="box"><h3>${T("الاستبدال", "Exchanges")}</h3><p>${T("الاستبدال خلال 48 ساعة من الاستلام، والاسترجاع وقت الاستلام مع المندوب", "Exchange within 48 hours of delivery; returns while checking the order with the courier")}</p></div></div>
 <div class="boxes"><div class="ar">${splitDesc(p.da)}</div><div class="en">${splitDesc(p.d || p.da)}</div></div>
 </div></div>
 ${(() => { const rel = M.products.filter(x => x.h !== p.h && x.c.some(c => p.c.includes(c))).slice(0, 10); return rel.length ? carousel(T("ممكن يعجبك كمان", "You may also like"), `/collections/${p.c[0] || ""}/`, rel, rel.length) : ""; })()}
 <script>window.PRODUCT=${JSON.stringify(data).replace(/</g, "\\u003c")};</script>`;
   const og = main ? `<meta property="og:image" content="${esc(abs(main.src))}"><meta property="product:price:amount" content="${p.min.p}"><meta property="product:price:currency" content="EGP">` : "";
   return layout(M, { title: `${p.ta} | Eleven`, desc, canonical: `/products/${p.h}/`, body, og, head: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` });
+}
+
+function page(M, pg) {
+  let extra = "";
+  if (pg.contact) extra = `<ul class="contact-list"><li><b>${T("واتساب", "WhatsApp")}:</b> <a href="https://wa.me/${M.wa}" target="_blank" rel="noopener" dir="ltr">+${M.wa.replace(/^20/, "20 ")}</a></li><li><b>${T("الإيميل", "E-mail")}:</b> <a href="mailto:${PG.contact.email}" dir="ltr">${PG.contact.email}</a></li><li><b>${T("مواعيد العمل", "Open hours")}:</b> ${T(PG.contact.hours_ar, PG.contact.hours_en)}</li><li><b>${T("العنوان", "Address")}:</b> ${T(PG.contact.addr_ar, PG.contact.addr_en)}</li></ul><p><a class="btn" href="https://wa.me/${M.wa}" target="_blank" rel="noopener">${T("كلّمنا على واتساب", "Chat on WhatsApp")}</a></p>`;
+  if (pg.shipping) extra = `<h3>${T("أسعار الشحن", "Shipping prices")}</h3><table class="ship-t"><thead><tr><th>${T("المحافظة", "Governorate")}</th><th>${T("سعر الشحن", "Shipping")}</th></tr></thead><tbody>${M.shipping.map(r => `<tr><td>${esc(r.g)}</td><td>${r.p} ${T("ج.م", "EGP")}</td></tr>`).join("")}</tbody></table>${M.freeQty ? `<p><strong>${T(`الشحن مجاني لما تشتري ${M.freeQty} قطع أو أكتر.`, `Free shipping when you buy ${M.freeQty} or more pieces.`)}</strong></p>` : ""}`;
+  const html = pg.shipping ? extra + T(pg.ar_html, pg.en_html) : T(pg.ar_html || "", pg.en_html || "") + extra;
+  const body = `<p class="crumb"><a href="/">${T("الرئيسية", "Home")}</a> / ${T(esc(pg.ar), esc(pg.en))}</p><article class="rte"><h1>${T(esc(pg.ar), esc(pg.en))}</h1>${html}</article>`;
+  return layout(M, { title: `${pg.ar} | Eleven`, desc: strip(pg.ar_html || pg.ar).slice(0, 155), canonical: pg.path, body });
 }
 
 function csvCell(s) { s = String(s ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
@@ -190,6 +198,7 @@ function feed(M) {
 function write(f, s) { const p = path.join(OUT, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); }
 
 const M = model(await loadData());
+const PG = JSON.parse(fs.readFileSync("data/pages.json", "utf8"));
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync("static", OUT, { recursive: true });
 fs.mkdirSync(path.join(OUT, "assets"), { recursive: true });
@@ -199,11 +208,12 @@ fs.writeFileSync(path.join(OUT, "assets/products.js"), "window.PDATA=" + JSON.st
 write("index.html", home(M));
 for (const c of M.cols) write(`collections/${c.h}/index.html`, collection(M, c));
 for (const p of M.products) write(`products/${p.h}/index.html`, product(M, p));
+for (const pg of PG.pages) write(pg.path.replace(/^\//, "") + "index.html", page(M, pg));
 write("404.html", layout(M, { title: "الصفحة مش موجودة | Eleven", desc: "", canonical: "/404", body: `<p class="empty">${T("الصفحة دي مش موجودة.", "Page not found.")} <a href="/">${T("ارجع للرئيسية", "Back home")}</a></p>` }));
-const urls = ["/", ...M.cols.map(c => `/collections/${c.h}/`), ...M.products.map(p => `/products/${p.h}/`)];
+const urls = ["/", ...M.cols.map(c => `/collections/${c.h}/`), ...M.products.map(p => `/products/${p.h}/`), ...PG.pages.map(p => p.path)];
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${M.site}${u}</loc></url>`).join("")}</urlset>`);
 write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${M.site}/sitemap.xml\n`);
 write("feed.csv", feed(M));
-write("_redirects", ["/collections/all / 301", "/collections/:c/products/:p /products/:p/ 301", "/pages/* / 302", "/cart / 302", "/account / 302", "/account/* / 302", "/search / 302"].join("\n") + "\n");
+write("_redirects", ["/collections/all / 301", "/collections/:c/products/:p /products/:p/ 301", "/policies/privacy-policy /pages/privacy-policy/ 301", "/policies/shipping-policy /pages/exchange-policy/ 301", "/policies/contact-information /pages/send-e-mail/ 301", "/policies/terms-of-service /policies/refund-policy/ 302", "/pages/reviews / 302", "/pages/women /collections/women-winter-collection/ 301", "/pages/men-collection /collections/men-winter-collection/ 301", "/pages/best-selling /collections/best-selling/ 301", "/pages/oversize / 302", "/cart / 302", "/account / 302", "/account/* / 302", "/search / 302"].join("\n") + "\n");
 write("_headers", "/feed.csv\n  Content-Type: text/csv; charset=utf-8\n  Cache-Control: max-age=600\n/assets/*\n  Cache-Control: public, max-age=3600\n/images/*\n  Cache-Control: public, max-age=604800\n");
 console.log(`built ${M.products.length} products, ${M.cols.length} collections`);

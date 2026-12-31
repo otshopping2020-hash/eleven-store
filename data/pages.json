@@ -1,0 +1,60 @@
+{
+ "contact": {
+  "email": "eleveneg99@gmail.com",
+  "hours_ar": "من 10 الصبح لـ 10 بالليل",
+  "hours_en": "10 am to 10 pm",
+  "addr_ar": "3 شارع الرحمة، عبد الحميد مكي، جنب محطة مترو حدائق المعادي، القاهرة",
+  "addr_en": "3 AlRahma St., Abdul Hameed Mekky, beside Hadayek AlMaadi Metro Station, Cairo, Egypt"
+ },
+ "pages": [
+  {
+   "path": "/pages/about-us/",
+   "ar": "عن Eleven",
+   "en": "About us",
+   "ar_html": "<h2>عن ELEVEN</h2><h3>ستايل بيتكلم. وجودة بتعيش.</h3><p>في <strong>ELEVEN</strong> مؤمنين إن اللبس مش مجرد حاجة بتلبسها، ده انعكاس لشخصيتك.</p><p>عملنا ELEVEN للناس اللي بتهتم بالراحة والثقة وإنها تبقى مختلفة. الكوليكشنز بتاعتنا بتجمع بين الستريت وير الحديث والقطع الأساسية اللي مابتقدمش، عشان تعبّر عن نفسك كل يوم.</p><h3>فلسفتنا</h3><p>الستايل الحلو بيبدأ من الجودة. عشان كده بنركز على خامات مريحة، وتصميمات متختارة بعناية، واهتمام بكل تفصيلة. من التيشيرتات اليومية لحد الهوديز اللي بتلفت النظر، كل قطعة معمولة تجمع بين الستايل والراحة وإنها تمشي مع أي لبسة.</p><h3>معمول لحياتك</h3><p>سواء بتحب الكاجوال، أو بتجرب ستايلك الخاص، أو عايز تعمل لفتة، ELEVEN معاك عشان تبان وتحس بأحسن شكل. الكوليكشنز مستوحاة من الترندات الحديثة، ومن غير ما ننسى الأهم: تصميمات تتلبس، وراحة كل يوم، وقيمة تستاهل فلوسها.</p><h3>مهمتنا</h3><p>مهمتنا بسيطة: نخلي الستايل الحلو في إيد الكل من غير ما نتنازل عن الجودة. عايزين كل قطعة من ELEVEN تبقى من المفضلين في دولابك، القطعة اللي بتمد إيدك عليها كل مرة.</p><p><strong>ELEVEN — Wear Your Identity.</strong></p>",
+   "en_html": "<h2>About ELEVEN</h2>\n<h3>Style That Speaks. Quality That Lasts.</h3>\n<p>At <strong>ELEVEN</strong>, we believe clothing is more than just what you wear — it’s a reflection of who you are.</p>\n<p>We created ELEVEN for people who value comfort, confidence, and individuality. Our collections combine modern streetwear with timeless essentials, bringing you styles that help you express yourself every day.</p>\n<h3>Our Philosophy</h3>\n<p>We believe great style starts with great quality. That’s why we focus on comfortable fabrics, carefully selected designs, and attention to detail. From everyday T-shirts to statement hoodies, every piece is designed to bring together style, versatility, and comfort.</p>\n<h3>Made for Your Lifestyle</h3>\n<p>Whether you're keeping it casual, exploring your own style, or making a statement, ELEVEN is here to help you look and feel your best. Our collections are inspired by modern trends while staying true to what matters most: wearable designs, everyday comfort, and value for money.</p>\n<h3>Our Mission</h3>\n<p>Our mission is simple: to make great style accessible without compromising on quality. We want every ELEVEN piece to become a favorite in your wardrobe — something you reach for again and again.</p>\n<p><strong>ELEVEN — Wear Your Identity.</strong></p>"
+  },
+  {
+   "path": "/pages/send-e-mail/",
+   "ar": "تواصل معانا",
+   "en": "Contact us",
+   "contact": true
+  },
+  {
+   "path": "/pages/exchange-policy/",
+   "ar": "سياسة الشحن والاستبدال",
+   "en": "Shipping & exchange policy",
+   "shipping": true,
+   "ar_html": "<h3>الاستبدال</h3><ul><li><strong>الاستبدال متاح خلال 48 ساعة من استلام الأوردر.</strong></li></ul><h3>الاسترجاع</h3><ul><li><strong>الاسترجاع متاح وقت فحص الأوردر في وجود المندوب.</strong></li></ul>",
+   "en_html": "<h3>Exchange policy</h3><ul><li><strong>Exchange is available within 48 hours after receiving the order.</strong></li></ul><h3>Return policy</h3><ul><li><strong>Return is available while checking the order in the presence of the order representative.</strong></li></ul>"
+  },
+  {
+   "path": "/policies/refund-policy/",
+   "ar": "سياسة الاستبدال والاسترجاع",
+   "en": "Refund policy",
+   "ar_html": "<div><strong>سياسة الاستبدال والاسترجاع</strong></div>\n<div><br></div>\n<div>في Eleven، بنحرص دايمًا إن كل أوردر يوصلك بأعلى جودة ورضاك هو أولويتنا.</div>\n<div><br></div>\n<div>علشان كده وفرنالك سياسة استبدال واسترجاع سهلة وبسيطة:</div>\n<div> • الاسترجاع أو الاستبدال بيتم فقط وقت الاستلام، في حالة وجود:</div>\n<div> • مقاس غلط.</div>\n<div> • لون أو تصميم مختلف عن اللي تم طلبه.</div>\n<div> • عيب في الخياطة أو الطباعة.</div>\n<div> • رجاءً راجع الأوردر كويس مع المندوب قبل ما تمضي على الاستلام.</div>\n<div> • لو فيه أي مشكلة، تقدر تبلغ المندوب في نفس اللحظة، وهيتم استرجاع أو استبدال المنتج فورًا.</div>\n<div> • بعد مغادرة المندوب، مش هيكون فيه إمكانية للاسترجاع أو الاستبدال.</div>\n<div><br></div>\n<div>لو محتاج أي مساعدة، تقدر تتواصل معانا على واتساب 01055462277.</div>\n<div><br></div>\n<div>شكراً لاختيارك لينا، ويهمنا دايمًا إنك تكون راضي عن تجربتك</div>",
+   "en_html": "<div><strong>سياسة الاستبدال والاسترجاع</strong></div>\n<div><br></div>\n<div>في Eleven، بنحرص دايمًا إن كل أوردر يوصلك بأعلى جودة ورضاك هو أولويتنا.</div>\n<div><br></div>\n<div>علشان كده وفرنالك سياسة استبدال واسترجاع سهلة وبسيطة:</div>\n<div> • الاسترجاع أو الاستبدال بيتم فقط وقت الاستلام، في حالة وجود:</div>\n<div> • مقاس غلط.</div>\n<div> • لون أو تصميم مختلف عن اللي تم طلبه.</div>\n<div> • عيب في الخياطة أو الطباعة.</div>\n<div> • رجاءً راجع الأوردر كويس مع المندوب قبل ما تمضي على الاستلام.</div>\n<div> • لو فيه أي مشكلة، تقدر تبلغ المندوب في نفس اللحظة، وهيتم استرجاع أو استبدال المنتج فورًا.</div>\n<div> • بعد مغادرة المندوب، مش هيكون فيه إمكانية للاسترجاع أو الاستبدال.</div>\n<div><br></div>\n<div>لو محتاج أي مساعدة، تقدر تتواصل معانا على واتساب 01055462277.</div>\n<div><br></div>\n<div>شكراً لاختيارك لينا، ويهمنا دايمًا إنك تكون راضي عن تجربتك</div>"
+  },
+  {
+   "path": "/pages/privacy-policy/",
+   "ar": "سياسة الخصوصية",
+   "en": "Privacy policy",
+   "ar_html": "\n<p>At <strong>Eleven </strong>, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data when you visit or make a purchase from our website.</p>\n<h3>1. Information We Collect</h3>\n<p>When you use our website, we may collect the following information:</p>\n<ul>\n<li>\n<p>Personal details such as name, email address, phone number, shipping and billing address</p>\n</li>\n<li>\n<p>Payment information (processed securely by third-party payment providers)</p>\n</li>\n<li>\n<p>Order details and purchase history</p>\n</li>\n<li>\n<p>Technical data such as IP address, browser type, and device information</p>\n</li>\n</ul>\n<h3>2. How We Use Your Information</h3>\n<p>We use your information to:</p>\n<ul>\n<li>\n<p>Process and fulfill your orders</p>\n</li>\n<li>\n<p>Communicate with you regarding your orders, updates, or promotions</p>\n</li>\n<li>\n<p>Improve our products, services, and website experience</p>\n</li>\n<li>\n<p>Prevent fraud and ensure secure transactions</p>\n</li>\n</ul>\n<h3>3. Sharing Your Information</h3>\n<p>We do not sell or trade your personal information. Your data may be shared only with trusted third parties such as:</p>\n<ul>\n<li>\n<p>Payment gateways</p>\n</li>\n<li>\n<p>Shipping and delivery companies</p>\n</li>\n<li>\n<p>Marketing or analytics services (only when necessary)</p>\n</li>\n</ul>\n<p>All third parties are required to keep your information confidential.</p>\n<h3>4. Data Security</h3>\n<p>We take appropriate security measures to protect your personal data from unauthorized access, alteration, or disclosure. All transactions are processed through secure and encrypted systems.</p>\n<h3>5. Cookies</h3>\n<p>Our website uses cookies to enhance your browsing experience, analyze site traffic, and personalize content. You can choose to disable cookies through your browser settings.</p>\n<h3>6. Your Rights</h3>\n<p>You have the right to:</p>\n<ul>\n<li>\n<p>Access, update, or correct your personal information</p>\n</li>\n<li>\n<p>Request deletion of your data (subject to legal or operational requirements)</p>\n</li>\n<li>\n<p>Opt out of marketing communications at any time</p>\n</li>\n</ul>\n<h3>7. Changes to This Policy</h3>\n<p>Eleven (11) reserves the right to update or modify this Privacy Policy at any time. Changes will be posted on this page with an updated effective date.</p>\n<h3>8. Contact Us</h3>\n<p>If you have any questions about this Privacy Policy or how we handle your data, please contact us at:<br><strong>Email:</strong> eleveneg99@gmail.com<br><strong>Brand:</strong> Eleven </p>",
+   "en_html": "\n<p>At <strong>Eleven </strong>, we value your privacy and are committed to protecting your personal information. This Privacy Policy explains how we collect, use, and safeguard your data when you visit or make a purchase from our website.</p>\n<h3>1. Information We Collect</h3>\n<p>When you use our website, we may collect the following information:</p>\n<ul>\n<li>\n<p>Personal details such as name, email address, phone number, shipping and billing address</p>\n</li>\n<li>\n<p>Payment information (processed securely by third-party payment providers)</p>\n</li>\n<li>\n<p>Order details and purchase history</p>\n</li>\n<li>\n<p>Technical data such as IP address, browser type, and device information</p>\n</li>\n</ul>\n<h3>2. How We Use Your Information</h3>\n<p>We use your information to:</p>\n<ul>\n<li>\n<p>Process and fulfill your orders</p>\n</li>\n<li>\n<p>Communicate with you regarding your orders, updates, or promotions</p>\n</li>\n<li>\n<p>Improve our products, services, and website experience</p>\n</li>\n<li>\n<p>Prevent fraud and ensure secure transactions</p>\n</li>\n</ul>\n<h3>3. Sharing Your Information</h3>\n<p>We do not sell or trade your personal information. Your data may be shared only with trusted third parties such as:</p>\n<ul>\n<li>\n<p>Payment gateways</p>\n</li>\n<li>\n<p>Shipping and delivery companies</p>\n</li>\n<li>\n<p>Marketing or analytics services (only when necessary)</p>\n</li>\n</ul>\n<p>All third parties are required to keep your information confidential.</p>\n<h3>4. Data Security</h3>\n<p>We take appropriate security measures to protect your personal data from unauthorized access, alteration, or disclosure. All transactions are processed through secure and encrypted systems.</p>\n<h3>5. Cookies</h3>\n<p>Our website uses cookies to enhance your browsing experience, analyze site traffic, and personalize content. You can choose to disable cookies through your browser settings.</p>\n<h3>6. Your Rights</h3>\n<p>You have the right to:</p>\n<ul>\n<li>\n<p>Access, update, or correct your personal information</p>\n</li>\n<li>\n<p>Request deletion of your data (subject to legal or operational requirements)</p>\n</li>\n<li>\n<p>Opt out of marketing communications at any time</p>\n</li>\n</ul>\n<h3>7. Changes to This Policy</h3>\n<p>Eleven (11) reserves the right to update or modify this Privacy Policy at any time. Changes will be posted on this page with an updated effective date.</p>\n<h3>8. Contact Us</h3>\n<p>If you have any questions about this Privacy Policy or how we handle your data, please contact us at:<br><strong>Email:</strong> eleveneg99@gmail.com<br><strong>Brand:</strong> Eleven </p>"
+  },
+  {
+   "path": "/pages/sizing-chart/",
+   "ar": "جدول المقاسات",
+   "en": "Size chart",
+   "ar_html": "<p><img src=\"/images/size-chart.png\" alt=\"جدول مقاسات Eleven\" style=\"width:100%;height:auto\"></p>",
+   "en_html": "<p><img src=\"/images/size-chart.png\" alt=\"Eleven size chart\" style=\"width:100%;height:auto\"></p>"
+  },
+  {
+   "path": "/policies/legal-notice/",
+   "ar": "بيانات قانونية",
+   "en": "Legal notice",
+   "ar_html": "<p>Last updated: December 8, 2026</p>\n<p>Email: eleveneg99@gmail.com</p>\n<p>Telephone: 01055462277</p>\n<p>Legal Business Name: Ahmed marketer</p>\n<p>Store Name: eleven-eg</p>\n<p>Business Address: Maadi, C, Maadi, 11511, Egypt</p>\n",
+   "en_html": "<p>Last updated: December 8, 2026</p>\n<p>Email: eleveneg99@gmail.com</p>\n<p>Telephone: 01055462277</p>\n<p>Legal Business Name: Ahmed marketer</p>\n<p>Store Name: eleven-eg</p>\n<p>Business Address: Maadi, C, Maadi, 11511, Egypt</p>\n"
+  }
+ ]
+}

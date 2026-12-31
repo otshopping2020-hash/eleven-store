@@ -69,12 +69,29 @@
     return true;
   }
 
-  /* rotate card images between colours every 2 seconds */
+  /* card gallery: slide to the next image every 3 seconds, like the old store */
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const rots = $$(".ph[data-rot]").map(ph => ({ ph, list: ph.dataset.rot.split("|"), i: 0, img: ph.querySelector("img"), seen: false }));
-    const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { const r = rots.find(x => x.ph === e.target); if (r) r.seen = e.isIntersecting; })) : null;
-    rots.forEach(r => { if (io) io.observe(r.ph); else r.seen = true; r.list.slice(1).forEach(u => { const pre = new Image(); pre.loading = "lazy"; pre.src = u; }); });
-    setInterval(() => rots.forEach(r => { if (!r.seen || document.hidden) return; r.i = (r.i + 1) % r.list.length; r.img.src = r.list[r.i]; }), 2000);
+    const gs = $$(".ph[data-slides]").map((ph, n) => {
+      const tr = ph.querySelector(".slides");
+      const first = tr.firstElementChild.cloneNode(); first.setAttribute("aria-hidden", "true"); tr.appendChild(first);
+      return { ph, tr, n: tr.children.length - 1, i: 0, seen: false, hold: false, next: Date.now() + 3000 + (n % 6) * 450 };
+    });
+    gs.forEach(g => {
+      g.tr.addEventListener("transitionend", () => { if (g.i === g.n) { g.tr.style.transition = "none"; g.i = 0; g.tr.style.transform = "translateX(0)"; void g.tr.offsetWidth; g.tr.style.transition = ""; } });
+      g.ph.addEventListener("mouseenter", () => g.hold = true);
+      g.ph.addEventListener("mouseleave", () => { g.hold = false; g.next = Date.now() + 1500; });
+    });
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { const g = gs.find(x => x.ph === e.target); if (g) { g.seen = e.isIntersecting; if (g.seen) g.tr.querySelectorAll("img").forEach(i => i.loading = "eager"); } }), { rootMargin: "200px" }) : null;
+    gs.forEach(g => io ? io.observe(g.ph) : (g.seen = true));
+    setInterval(() => {
+      const now = Date.now();
+      gs.forEach(g => {
+        if (!g.seen || g.hold || document.hidden || now < g.next) return;
+        g.next = now + 3000;
+        g.i += 1;
+        g.tr.style.transform = `translateX(-${g.i * 100}%)`;
+      });
+    }, 200);
   }
 
   /* menu, search, carousels, quick add */
@@ -163,7 +180,7 @@ ${cart.length ? `<div class="dr-f"><div class="progress">${S.freeQty ? (n >= S.f
     }
     const d = $("#drawer");
     d.innerHTML = `<div class="dr-h"><h2>${t("تم استلام طلبك", "Order received")}</h2><button type="button" class="icon-btn" id="closeCart" aria-label="Close">✕</button></div>
-<div class="dr-b"><div class="box" style="margin-bottom:14px"><h3>${t("رقم الطلب", "Order number")}: ${res.order}</h3><p>${t(`شكرًا ${esc(fd.name)}! هنتواصل معاك على ${esc(fd.phone)} لتأكيد الطلب، والتوصيل من 2 لـ 5 أيام عمل.`, `Thanks ${esc(fd.name)}! We'll call ${esc(fd.phone)} to confirm. Delivery in 2 to 5 business days.`)}</p></div>
+<div class="dr-b"><div class="box" style="margin-bottom:14px"><h3>${t("رقم الطلب", "Order number")}: ${res.order}</h3><p>${t(`شكرًا ${esc(fd.name)}! هنتواصل معاك على ${esc(fd.phone)} لتأكيد الطلب ومعاد التوصيل.`, `Thanks ${esc(fd.name)}! We'll call ${esc(fd.phone)} to confirm your order and delivery time.`)}</p></div>
 ${items.map(i => `<div class="li">${i.img ? `<img src="${esc(i.img)}" alt="">` : "<span></span>"}<div><h4>${esc(ar() ? i.ta : i.t)}</h4><small>${esc([cName(i.c), i.s].filter(Boolean).join(" / "))} × ${i.qty}</small></div><span></span></div>`).join("")}
 <div class="sum-row" style="margin-top:12px"><span>${t("المنتجات", "Items")}</span><span>${money(sub)}</span></div><div class="sum-row"><span>${t("الشحن", "Shipping")}</span><span>${ship ? money(ship) : t("مجاني", "Free")}</span></div><div class="tot" style="margin-top:6px"><span>${t("الإجمالي", "Total")}</span><span>${money(sub + ship)}</span></div></div>
 <div class="dr-f"><a class="btn" href="/">${t("كمّل تسوّق", "Continue shopping")}</a></div>`;
