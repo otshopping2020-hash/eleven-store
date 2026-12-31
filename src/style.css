@@ -184,3 +184,6 @@ html[lang=ar] .en, html[lang=en] .ar{display:none!important}
 .qa-head img{border-radius:10px;aspect-ratio:4/5;object-fit:cover}
 .qa-head h3{margin:0;font-size:16px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){.mq-track{animation:none}}
+.card h3{min-height:calc(2 * 1.45em);text-align:start}
+.card .price{justify-content:flex-start}
+.ph[data-rot] img{transition:opacity .25s}

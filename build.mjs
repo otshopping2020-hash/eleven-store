@@ -58,7 +58,13 @@ function carousel(title, href, list, count) {
 }
 function card(p) {
   const im = p.img[0];
-  return `<a class="card" href="/products/${p.h}/"><div class="ph">${im ? `<img src="${esc(im.src)}" alt="${esc(p.ta)}" loading="lazy">` : ""}${p.min.cp > p.min.p ? `<span class="badge">${T("خصم", "Sale")}</span>` : ""}${!p.inStock ? `<span class="badge" style="background:#6E6A63">${T("خلصت", "Sold out")}</span>` : `<button type="button" class="qa" data-h="${p.h}" aria-label="أضف للسلة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/><path d="M12 12v5M9.5 14.5h5"/></svg></button>`}</div><h3>${T(esc(p.ta), esc(p.t))}</h3>${price(p.min)}</a>`;
+  let rot = [];
+  if (p.colors.length > 1) {
+    const byColor = p.colors.map(c => p.img.find(i => i.c === c)).filter(Boolean);
+    rot = (byColor.length > 1 ? byColor : p.img).map(i => i.src);
+    rot = [...new Set(rot)];
+  }
+  return `<a class="card" href="/products/${p.h}/"><div class="ph"${rot.length > 1 ? ` data-rot="${esc(rot.join("|"))}"` : ""}>${im ? `<img src="${esc(rot[0] || im.src)}" alt="${esc(p.ta)}" loading="lazy">` : ""}${p.min.cp > p.min.p ? `<span class="badge">${T("خصم", "Sale")}</span>` : ""}${!p.inStock ? `<span class="badge" style="background:#6E6A63">${T("خلصت", "Sold out")}</span>` : `<button type="button" class="qa" data-h="${p.h}" aria-label="أضف للسلة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/><path d="M12 12v5M9.5 14.5h5"/></svg></button>`}</div><h3>${T(esc(p.ta), esc(p.t))}</h3>${price(p.min)}</a>`;
 }
 
 function layout(M, { title, desc, canonical, body, head = "", active = "", og = "", full = false }) {
@@ -128,7 +134,6 @@ function home(M) {
   ${firstMenu ? `<a class="btn hero-btn" href="/collections/${firstMenu.h}/">${T("تسوّق الآن", "Shop now")}</a>` : ""}</div>
   <h1 class="sr-only">Eleven | هوديز قطن 100% بخامة وتقفيل الأوريجنال</h1></section>`;
   if (M.mq2) html += marquee([M.mq2], M.mq2l, "mq-second");
-  html += `<div class="facts wrap-facts"><div class="fact"><b>${T("قطن 100%", "100% cotton")}</b>${T("ناعم ودافي", "Soft and warm")}</div><div class="fact"><b>${T("توصيل لكل مصر", "Delivery across Egypt")}</b>${T("من 2 لـ 5 أيام عمل", "2 to 5 business days")}</div><div class="fact"><b>${T("استبدال", "Exchanges")}</b>${T("خلال 14 يوم", "Within 14 days")}</div></div>`;
   for (const c of M.cols.filter(c => c.home)) {
     const list = M.products.filter(p => p.c.includes(c.h));
     if (!list.length) continue;

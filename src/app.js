@@ -69,6 +69,14 @@
     return true;
   }
 
+  /* rotate card images between colours every 2 seconds */
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const rots = $$(".ph[data-rot]").map(ph => ({ ph, list: ph.dataset.rot.split("|"), i: 0, img: ph.querySelector("img"), seen: false }));
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { const r = rots.find(x => x.ph === e.target); if (r) r.seen = e.isIntersecting; })) : null;
+    rots.forEach(r => { if (io) io.observe(r.ph); else r.seen = true; r.list.slice(1).forEach(u => { const pre = new Image(); pre.loading = "lazy"; pre.src = u; }); });
+    setInterval(() => rots.forEach(r => { if (!r.seen || document.hidden) return; r.i = (r.i + 1) % r.list.length; r.img.src = r.list[r.i]; }), 2000);
+  }
+
   /* menu, search, carousels, quick add */
   const D = window.PDATA || {};
   const scrim = $("#scrim");
