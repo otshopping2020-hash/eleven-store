@@ -1,0 +1,177 @@
+// Builds the Eleven static store into ./dist from the Google Sheet (API_URL) or data/snapshot.json.
+import fs from "node:fs";
+import path from "node:path";
+
+const OUT = "dist";
+const API_URL = process.env.API_URL || "";
+
+async function loadData() {
+  if (API_URL) {
+    try {
+      const r = await fetch(API_URL + (API_URL.includes("?") ? "&" : "?") + "action=data", { redirect: "follow" });
+      if (r.ok) { const d = await r.json(); if (d.products && d.products.length) { console.log("data: sheet"); return d; } }
+      console.warn("sheet fetch failed", r.status);
+    } catch (e) { console.warn("sheet fetch error", e.message); }
+  }
+  console.log("data: snapshot");
+  return JSON.parse(fs.readFileSync("data/snapshot.json", "utf8"));
+}
+
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const strip = s => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+const truthy = v => v === true || /^(true|yes|1|نعم|ايوه|أيوه|✓)$/i.test(String(v).trim());
+const num = v => Number(String(v).replace(/[^\d.]/g, "")) || 0;
+const COLOR_AR = { black: "أسود", white: "أبيض", burgundy: "برجندي", "emerald green": "أخضر زمردي", green: "أخضر", "dark green": "أخضر غامق", navy: "كحلي", red: "أحمر", beige: "بيج", brown: "بني", indigo: "أزرق غامق", blue: "أزرق", grey: "رمادي", gray: "رمادي", rose: "روز", "rose gold": "روز جولد", limestone: "كريمي", olive: "زيتي", pink: "بينك", purple: "موف" };
+const colorAr = c => COLOR_AR[String(c).toLowerCase().trim()] || c;
+const imgUrl = u => { u = String(u || "").trim(); const m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/); return m ? `https://lh3.googleusercontent.com/d/${m[1]}` : (u.startsWith("http") || u.startsWith("/") ? u : "/" + u); };
+
+function model(d) {
+  const S = d.settings || {};
+  const site = String(S.site_url || "https://eleven-eg.pages.dev").replace(/\/$/, "");
+  const cols = d.collections.map(c => ({ h: String(c.handle).trim(), ar: c["الاسم بالعربي"], en: c["الاسم بالإنجليزي"] || c["الاسم بالعربي"], order: num(c["الترتيب"]), home: truthy(c["في الرئيسية"]) }))
+    .filter(c => c.h).sort((a, b) => a.order - b.order);
+  const products = d.products.filter(p => p.handle && truthy(p["ظاهر في الموقع"])).map(p => {
+    const h = String(p.handle).trim();
+    const v = d.variants.filter(x => String(x.handle).trim() === h).map(x => ({ c: String(x["اللون"] ?? "").trim(), s: String(x["المقاس"] ?? "").trim(), p: num(x["السعر"]), cp: num(x["السعر قبل الخصم"]), q: num(x["المخزون"]) })).filter(x => x.p > 0);
+    const img = d.images.filter(x => String(x.handle).trim() === h && x["رابط الصورة"]).sort((a, b) => num(a["الترتيب"]) - num(b["الترتيب"])).map(x => ({ src: imgUrl(x["رابط الصورة"]), c: String(x["اللون"] ?? "").trim() }));
+    const avail = v.filter(x => x.q > 0);
+    const min = (avail.length ? avail : v).reduce((m, x) => (!m || x.p < m.p ? x : m), null);
+    return { h, ta: p["الاسم بالعربي"] || h, t: p["الاسم بالإنجليزي"] || p["الاسم بالعربي"] || h, c: String(p["الأقسام"] || "").split(/[,،]/).map(s => s.trim()).filter(Boolean), da: p["الوصف بالعربي"] || "", d: p["الوصف بالإنجليزي"] || "", order: num(p["الترتيب"]) || 999, v, img, min, inStock: avail.length > 0, colors: [...new Set(v.map(x => x.c).filter(Boolean))], sizes: [...new Set(v.map(x => x.s).filter(Boolean))] };
+  }).filter(p => p.v.length).sort((a, b) => a.order - b.order);
+  const shipping = d.shipping.map(r => ({ g: String(r["المحافظة"]).trim(), p: num(r["سعر الشحن"]) })).filter(r => r.g);
+  return { S, site, cols, products, shipping, wa: String(S.whatsapp || "201055462277").replace(/\D/g, ""), freeQty: num(S.free_shipping_qty), pixel: String(S.meta_pixel_id || "").replace(/\D/g, "") };
+}
+
+const money = n => `${Number(n).toLocaleString("en-US")} ج.م`;
+const price = (v) => `<div class="price"><span class="now">${money(v.p)}</span>${v.cp > v.p ? `<s>${money(v.cp)}</s>` : ""}</div>`;
+const T = (ar, en) => `<span class="ar">${ar}</span><span class="en">${en}</span>`;
+
+function card(p) {
+  const im = p.img[0];
+  return `<a class="card" href="/products/${p.h}/"><div class="ph">${im ? `<img src="${esc(im.src)}" alt="${esc(p.ta)}" loading="lazy">` : ""}${p.min.cp > p.min.p ? `<span class="badge">${T("خصم", "Sale")}</span>` : ""}${!p.inStock ? `<span class="badge" style="background:#6E6A63">${T("خلصت", "Sold out")}</span>` : ""}</div><h3>${T(esc(p.ta), esc(p.t))}</h3>${price(p.min)}</a>`;
+}
+
+function layout(M, { title, desc, canonical, body, head = "", active = "", og = "" }) {
+  const pixel = M.pixel ? `<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${M.pixel}');fbq('track','PageView');</script>` : "";
+  const store = { wa: M.wa, freeQty: M.freeQty, api: API_URL, shipping: M.shipping };
+  return `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${M.site}${canonical}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Eleven">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${M.site}${canonical}">${og}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css">
+<script>try{var l=localStorage.getItem("eleven-lang");if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}</script>
+${pixel}${head}
+</head>
+<body>
+<div class="bar">${M.freeQty ? T(`اشترِ <b>${M.freeQty} قطع</b> والشحن عليك مجاني • توصيل لكل مصر`, `Buy <b>${M.freeQty} pieces</b> and shipping is free • Delivery across Egypt`) : T("توصيل لكل مصر", "Delivery across Egypt")}</div>
+<header><div class="wrap"><div class="hd">
+<a class="logo" href="/" aria-label="Eleven">ELEVEN</a><div class="sp"></div>
+<button class="icon-btn" id="langBtn" type="button">${T("English", "العربية")}</button>
+<button class="icon-btn" id="cartBtn" type="button" aria-label="Cart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg><span class="cart-count" id="cartCount">0</span></button>
+</div>
+<nav class="cats" aria-label="Collections"><a class="chip" href="/" aria-current="${!active}">${T("الكل", "All")}</a>${M.cols.map(c => `<a class="chip" href="/collections/${c.h}/" aria-current="${active === c.h}">${T(esc(c.ar), esc(c.en))}</a>`).join("")}</nav>
+</div></header>
+<main class="wrap">${body}</main>
+<footer><div class="wrap cols">
+<div><h4>${T("عن Eleven", "About Eleven")}</h4><p>${T("براند مصري بيعمل هوديز قطن 100% بخامة وتقفيل الأوريجنال، وبيطبع تصميمك الخاص لو عايز.", "An Egyptian brand making 100% cotton hoodies with original-grade fabric and finishing, plus custom prints on request.")}</p></div>
+<div><h4>${T("تواصل معانا", "Contact us")}</h4><p><a href="https://wa.me/${M.wa}" target="_blank" rel="noopener" dir="ltr">+${M.wa.replace(/^20/, "20 ")}</a></p></div>
+<div><h4>${T("السياسات", "Policies")}</h4><p>${T("التوصيل من 2 لـ 5 أيام عمل لكل محافظات مصر", "Delivery in 2 to 5 business days across Egypt")}</p><p>${T("الاستبدال خلال 14 يوم من الاستلام", "Exchanges within 14 days of delivery")}</p></div>
+</div></footer>
+<a class="wa-float" href="https://wa.me/${M.wa}?text=${encodeURIComponent("أهلاً Eleven، عايز أسأل عن منتج")}" target="_blank" rel="noopener" aria-label="WhatsApp"><svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3.1.8.8-3-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.1.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3Z"/></svg></a>
+<div class="scrim" id="scrim"></div><aside class="drawer" id="drawer" aria-hidden="true"></aside><div class="toast" id="toast" role="status"></div>
+<script>window.STORE=${JSON.stringify(store).replace(/</g, "\\u003c")};</script>
+<script src="/assets/app.js" defer></script>
+</body></html>`;
+}
+
+function splitDesc(html) {
+  if (!strip(html)) return "";
+  const parts = String(html).split(/<h3[^>]*>/i);
+  return parts.map((part, i) => {
+    if (i === 0) return strip(part) ? `<div class="box">${part}</div>` : "";
+    const [h, ...rest] = part.split(/<\/h3>/i);
+    return `<div class="box"><h3>${h}</h3>${rest.join("")}</div>`;
+  }).join("");
+}
+
+function home(M) {
+  const hero = M.products.filter(p => p.img[0]).slice(0, 2);
+  let html = `<section class="hero"><div><h1>${T("هودي يعيش معاك، <em>بخامة وتقفيل الأوريجنال</em>", "Hoodies built to last, <em>with original-grade fabric and finishing</em>")}</h1><div class="stitch"></div><p>${T("قطن 100%، طبعات جديدة كل موسم، ومقاسات للكبار والأطفال.", "100% cotton, new prints every season, sizes for adults and kids.")}</p><div class="buy" style="margin-top:0"><a class="btn" href="/collections/${M.cols[0]?.h || ""}/">${T("تسوّق الجديد", "Shop new arrivals")}</a><a class="btn alt" href="https://wa.me/${M.wa}?text=${encodeURIComponent("عايز أطبع تصميمي الخاص")}" target="_blank" rel="noopener">${T("اطبع تصميمك الخاص", "Print your own design")}</a></div><div class="facts"><div class="fact"><b>${T("قطن 100%", "100% cotton")}</b>${T("ناعم ودافي", "Soft and warm")}</div><div class="fact"><b>${T("توصيل لكل مصر", "Delivery across Egypt")}</b>${T("من 2 لـ 5 أيام عمل", "2 to 5 business days")}</div><div class="fact"><b>${T("استبدال", "Exchanges")}</b>${T("خلال 14 يوم", "Within 14 days")}</div></div></div><div class="hero-imgs">${hero.map(p => `<a href="/products/${p.h}/"><img src="${esc(p.img[0].src)}" alt="${esc(p.ta)}"></a>`).join("")}</div></section>`;
+  for (const c of M.cols.filter(c => c.home)) {
+    const list = M.products.filter(p => p.c.includes(c.h));
+    if (!list.length) continue;
+    html += `<section class="sec"><div class="sec-h"><h2>${T(esc(c.ar), esc(c.en))}</h2><a href="/collections/${c.h}/">${T("عرض الكل", "View all")} (${list.length})</a></div><div class="grid">${list.slice(0, 8).map(card).join("")}</div></section>`;
+  }
+  return layout(M, { title: "Eleven | هوديز قطن 100% بخامة وتقفيل الأوريجنال", desc: "Eleven: هوديز رجالي وحريمي وأطفال قطن 100%، تصميمات جديدة وأندية رياضية وعربيات. توصيل لكل مصر.", canonical: "/", body: html });
+}
+
+function collection(M, c) {
+  const list = M.products.filter(p => p.c.includes(c.h));
+  const body = `<p class="crumb"><a href="/">${T("الرئيسية", "Home")}</a> / ${T(esc(c.ar), esc(c.en))}</p><section class="sec"><div class="sec-h"><h1 style="margin:0;font-size:clamp(22px,5vw,30px)">${T(esc(c.ar), esc(c.en))}</h1><span class="note">${list.length}</span></div>${list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<p class="empty">${T("مفيش منتجات هنا دلوقتي.", "No products here yet.")}</p>`}</section>`;
+  return layout(M, { title: `${c.ar} | Eleven`, desc: `${c.ar} من Eleven: هوديز قطن 100% بخامة وتقفيل الأوريجنال. توصيل لكل مصر.`, canonical: `/collections/${c.h}/`, body, active: c.h });
+}
+
+function product(M, p) {
+  const desc = strip(p.da).slice(0, 155) || `${p.ta} من Eleven، قطن 100%.`;
+  const url = `${M.site}/products/${p.h}/`;
+  const abs = s => s.startsWith("http") ? s : M.site + s;
+  const ld = { "@context": "https://schema.org", "@type": "ProductGroup", name: p.ta, description: strip(p.da || p.d).slice(0, 5000), url, brand: { "@type": "Brand", name: "Eleven" }, productGroupID: p.h, image: p.img.map(i => abs(i.src)), variesBy: [p.colors.length ? "https://schema.org/color" : null, p.sizes.length ? "https://schema.org/size" : null].filter(Boolean),
+    hasVariant: p.v.map(v => ({ "@type": "Product", name: `${p.ta} ${[v.c, v.s].filter(Boolean).join(" ")}`.trim(), sku: [p.h, v.c, v.s].filter(Boolean).join("-"), color: v.c || undefined, size: v.s || undefined, image: abs((p.img.find(i => i.c && i.c === v.c) || p.img[0] || { src: "" }).src), offers: { "@type": "Offer", url, priceCurrency: "EGP", price: v.p, availability: v.q > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock", itemCondition: "https://schema.org/NewCondition" } })) };
+  const data = { h: p.h, ta: p.ta, t: p.t, v: p.v, img: p.img, colors: p.colors, sizes: p.sizes };
+  const main = p.img[0];
+  const body = `<p class="crumb"><a href="/">${T("الرئيسية", "Home")}</a>${p.c[0] && M.cols.find(c => c.h === p.c[0]) ? ` / <a href="/collections/${p.c[0]}/">${T(esc(M.cols.find(c => c.h === p.c[0]).ar), esc(M.cols.find(c => c.h === p.c[0]).en))}</a>` : ""}</p>
+<div class="pd"><div><div class="gal-main">${main ? `<img id="mainImg" src="${esc(main.src)}" alt="${esc(p.ta)}">` : ""}</div>${p.img.length > 1 ? `<div class="thumbs">${p.img.map((im, i) => `<button type="button" aria-pressed="${i === 0}" data-i="${i}"><img src="${esc(im.src)}" alt="${esc(p.ta)} ${i + 1}" loading="lazy"></button>`).join("")}</div>` : ""}</div>
+<div class="info"><h1>${T(esc(p.ta), esc(p.t))}</h1><div id="priceBox">${price(p.min)}</div>
+${p.sizes.length ? `<div class="opt"><div class="opt-l">${T("المقاس", "Size")} <span id="selS"></span></div><div class="vals" id="sizes">${p.sizes.map(s => `<button type="button" class="val" data-k="s" data-v="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join("")}</div></div>` : ""}
+${p.colors.length ? `<div class="opt"><div class="opt-l">${T("اللون", "Colour")} <span id="selC"></span></div><div class="vals" id="colors">${p.colors.map(c => `<button type="button" class="val" data-k="c" data-v="${esc(c)}" aria-pressed="false">${T(esc(colorAr(c)), esc(c))}</button>`).join("")}</div></div>` : ""}
+<div class="opt"><div class="opt-l">${T("الكمية", "Quantity")}</div><div class="qty"><button type="button" id="qm" aria-label="-">−</button><span id="qv">1</span><button type="button" id="qp" aria-label="+">+</button></div></div>
+<div class="stock-note" id="stockNote">${p.inStock ? "" : T("المنتج ده خلص حاليًا", "This item is sold out")}</div>
+<div class="buy"><button type="button" class="btn" id="addBtn">${T("أضف للسلة", "Add to cart")}</button><button type="button" class="btn wa" id="nowBtn">${T("اطلب الآن", "Order now")}</button></div>
+<div class="ship"><div class="box"><h3>${T("التوصيل", "Delivery")}</h3><p>${T("من 2 لـ 5 أيام عمل لكل محافظات مصر", "2 to 5 business days across Egypt")}</p></div><div class="box"><h3>${T("الاستبدال", "Exchanges")}</h3><p>${T("خلال 14 يوم من الاستلام", "Within 14 days of delivery")}</p></div></div>
+<div class="boxes"><div class="ar">${splitDesc(p.da)}</div><div class="en">${splitDesc(p.d || p.da)}</div></div>
+</div></div>
+<section class="sec"><div class="sec-h"><h2>${T("ممكن يعجبك كمان", "You may also like")}</h2></div><div class="grid">${M.products.filter(x => x.h !== p.h && x.c.some(c => p.c.includes(c))).slice(0, 4).map(card).join("")}</div></section>
+<script>window.PRODUCT=${JSON.stringify(data).replace(/</g, "\\u003c")};</script>`;
+  const og = main ? `<meta property="og:image" content="${esc(abs(main.src))}"><meta property="product:price:amount" content="${p.min.p}"><meta property="product:price:currency" content="EGP">` : "";
+  return layout(M, { title: `${p.ta} | Eleven`, desc, canonical: `/products/${p.h}/`, body, og, head: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` });
+}
+
+function csvCell(s) { s = String(s ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+function feed(M) {
+  const head = ["id", "item_group_id", "title", "description", "availability", "condition", "price", "sale_price", "link", "image_link", "additional_image_link", "brand", "color", "size", "google_product_category"];
+  const rows = [head];
+  for (const p of M.products) for (const v of p.v) {
+    const img = (p.img.find(i => i.c && i.c === v.c) || p.img[0] || { src: "" }).src;
+    const abs = s => s.startsWith("http") ? s : M.site + s;
+    rows.push([[p.h, v.c, v.s].filter(Boolean).join("-").replace(/\s+/g, "_"), p.h, `${p.ta}${v.c ? " - " + colorAr(v.c) : ""}${v.s ? " - " + v.s : ""}`, strip(p.da || p.d).slice(0, 4900) || p.ta, v.q > 0 ? "in stock" : "out of stock", "new", `${v.cp > v.p ? v.cp : v.p}.00 EGP`, v.cp > v.p ? `${v.p}.00 EGP` : "", `${M.site}/products/${p.h}/`, img ? abs(img) : "", p.img.filter(i => i.src !== img).slice(0, 5).map(i => abs(i.src)).join(","), "Eleven", v.c ? colorAr(v.c) : "", v.s, "Apparel & Accessories > Clothing"]);
+  }
+  return rows.map(r => r.map(csvCell).join(",")).join("\n");
+}
+
+function write(f, s) { const p = path.join(OUT, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); }
+
+const M = model(await loadData());
+fs.rmSync(OUT, { recursive: true, force: true });
+fs.cpSync("static", OUT, { recursive: true });
+fs.mkdirSync(path.join(OUT, "assets"), { recursive: true });
+fs.copyFileSync("src/style.css", path.join(OUT, "assets/style.css"));
+fs.copyFileSync("src/app.js", path.join(OUT, "assets/app.js"));
+write("index.html", home(M));
+for (const c of M.cols) write(`collections/${c.h}/index.html`, collection(M, c));
+for (const p of M.products) write(`products/${p.h}/index.html`, product(M, p));
+write("404.html", layout(M, { title: "الصفحة مش موجودة | Eleven", desc: "", canonical: "/404", body: `<p class="empty">${T("الصفحة دي مش موجودة.", "Page not found.")} <a href="/">${T("ارجع للرئيسية", "Back home")}</a></p>` }));
+const urls = ["/", ...M.cols.map(c => `/collections/${c.h}/`), ...M.products.map(p => `/products/${p.h}/`)];
+write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(u => `<url><loc>${M.site}${u}</loc></url>`).join("")}</urlset>`);
+write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${M.site}/sitemap.xml\n`);
+write("feed.csv", feed(M));
+write("_redirects", ["/collections/all / 301", "/collections/:c/products/:p /products/:p/ 301", "/pages/* / 302", "/cart / 302", "/account / 302", "/account/* / 302", "/search / 302"].join("\n") + "\n");
+write("_headers", "/feed.csv\n  Content-Type: text/csv; charset=utf-8\n  Cache-Control: max-age=600\n/assets/*\n  Cache-Control: public, max-age=3600\n/images/*\n  Cache-Control: public, max-age=604800\n");
+console.log(`built ${M.products.length} products, ${M.cols.length} collections`);

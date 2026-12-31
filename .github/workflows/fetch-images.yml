@@ -1,0 +1,27 @@
+name: Fetch product images
+on:
+  workflow_dispatch:
+  push:
+    paths: ["data/images-list.tsv"]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download missing images
+        run: |
+          mkdir -p static/images
+          while IFS=$'\t' read -r url path; do
+            [ -z "$url" ] && continue
+            out="static/$path"
+            [ -s "$out" ] && continue
+            curl -fsSL --retry 3 "$url" -o "$out" && echo "ok $out" || echo "FAILED $url"
+          done < data/images-list.tsv
+      - name: Commit
+        run: |
+          git config user.name "eleven-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add static/images
+          git diff --cached --quiet || (git commit -m "Add product images" && git push)
