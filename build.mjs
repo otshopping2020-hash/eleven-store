@@ -82,7 +82,7 @@ function layout(M, { title, desc, canonical, body, head = "", active = "", og = 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/style.css?v=${V}">
-<script>try{var l=localStorage.getItem("eleven-lang");if(l)l=l.replace(/"/g,"");if(!l&&!/bot|crawl|spider|slurp|inspection|lighthouse|facebookexternalhit/i.test(navigator.userAgent)){var b=(navigator.languages&&navigator.languages[0])||navigator.language||"ar";l=/^ar/i.test(b)?"ar":"en"}if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}</script>
+<script>try{var l=localStorage.getItem("eleven-lang");if(l)l=l.replace(/"/g,"");if(!l&&!/bot|crawl|spider|slurp|inspection|lighthouse|facebookexternalhit/i.test(navigator.userAgent)){var b=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||"ar"]).join(",");l=/(^|,)ar/i.test(b)?"ar":"en"}if(l==="en"){document.documentElement.lang="en";document.documentElement.dir="ltr"}}catch(e){}</script>
 ${gtagJs}${pixel}${head}
 </head>
 <body>
