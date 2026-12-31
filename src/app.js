@@ -81,38 +81,47 @@ ${cart.length ? `<form class="co" id="co" style="margin-top:16px"><label>${t("ا
 ${cart.length ? `<div class="dr-f"><div class="progress">${S.freeQty ? (n >= S.freeQty ? t("الشحن مجاني على طلبك 🎉", "Shipping on this order is free 🎉") : t(`ضيف ${S.freeQty - n} ${S.freeQty - n === 1 ? "قطعة" : "قطع"} كمان والشحن يبقى مجاني`, `Add ${S.freeQty - n} more for free shipping`)) : ""}</div>
 <div class="sum-row"><span>${t("المنتجات", "Items")}</span><span>${money(sum)}</span></div><div class="sum-row"><span>${t("الشحن", "Shipping")}</span><span id="shipLine">${n >= S.freeQty && S.freeQty ? t("مجاني", "Free") : "—"}</span></div>
 <div class="tot"><span>${t("الإجمالي", "Total")}</span><span id="totLine">${money(sum)}</span></div><p class="err" id="coErr" role="alert"></p>
-<button class="btn wa" id="sendOrder" form="co" type="submit">${t("ابعت الطلب على واتساب", "Send order on WhatsApp")}</button></div>` : ""}`;
+<button class="btn" id="sendSite" form="co" type="submit" value="site">${t("تأكيد الطلب", "Place order")}</button><button class="btn wa" id="sendWa" form="co" type="submit" value="wa">${t("أو كمّل الطلب على واتساب", "Or complete on WhatsApp")}</button></div>` : ""}`;
     d.classList.add("on"); d.setAttribute("aria-hidden", "false"); $("#scrim").classList.add("on");
     $("#closeCart").onclick = closeCart;
     d.querySelectorAll(".rm").forEach(b => b.onclick = () => { cart.splice(+b.dataset.k, 1); saveCart(); openCart(); });
     const f = $("#co");
     if (!f) return;
     f.gov.onchange = () => { const x = fee(f.gov.value); $("#shipLine").textContent = x === null ? "—" : x === 0 ? t("مجاني", "Free") : money(x); $("#totLine").textContent = money(sum + (x || 0)); };
-    f.onsubmit = e => { e.preventDefault(); submit(f); };
+    f.onsubmit = e => { e.preventDefault(); submit(f, (e.submitter && e.submitter.value) || "site"); };
     fbq("track", "InitiateCheckout", { currency: "EGP", value: sum, num_items: n });
     if (focus) f.name.focus();
   }
-  async function submit(f) {
-    const btn = $("#sendOrder"); btn.disabled = true; btn.textContent = t("جاري إرسال الطلب...", "Sending...");
+  async function submit(f, mode) {
+    const btns = [$("#sendSite"), $("#sendWa")]; btns.forEach(b => b.disabled = true);
+    const btn = mode === "wa" ? $("#sendWa") : $("#sendSite"), label = btn.textContent;
+    btn.textContent = t("جاري إرسال الطلب...", "Sending...");
     const fd = Object.fromEntries(new FormData(f));
-    const payload = { ...fd, items: cart.map(i => ({ h: i.h, color: i.c, size: i.s, qty: i.qty })) };
+    const payload = { ...fd, notes: (mode === "wa" ? "[كمّل على واتساب] " : "") + (fd.notes || ""), items: cart.map(i => ({ h: i.h, color: i.c, size: i.s, qty: i.qty })) };
     let res = null;
     if (S.api) {
-      try {
-        const r = await fetch(S.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-        res = await r.json();
-      } catch (e) { res = null; }
+      try { const r = await fetch(S.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) }); res = await r.json(); } catch (e) { res = null; }
     }
-    if (res && !res.ok && res.error === "stock") {
-      $("#coErr").textContent = t(`للأسف خلص من: ${res.items.join("، ")}. شيله من السلة وجرّب تاني.`, `Sold out: ${res.items.join(", ")}. Remove it and try again.`);
-      btn.disabled = false; btn.textContent = t("ابعت الطلب على واتساب", "Send order on WhatsApp"); return;
-    }
-    const ship = res && res.ok ? res.shipping : (fee(fd.gov) || 0), sub = res && res.ok ? res.subtotal : subtotal();
+    const fail = msg => { $("#coErr").textContent = msg; btns.forEach(b => b.disabled = false); btn.textContent = label; };
+    if (res && !res.ok && res.error === "stock") return fail(t(`للأسف خلص من: ${res.items.join("، ")}. شيله من السلة وجرّب تاني.`, `Sold out: ${res.items.join(", ")}. Remove it and try again.`));
+    if (mode === "site" && !(res && res.ok)) return fail(t("حصلت مشكلة في إرسال الطلب. جرّب تاني، أو كمّل الطلب على واتساب.", "Something went wrong. Try again, or complete on WhatsApp."));
+    const ship = res && res.ok ? res.shipping : (fee(fd.gov) || 0), sub = res && res.ok ? res.subtotal : subtotal(), n = count();
     const lines = cart.map((i, k) => `${k + 1}) ${i.ta}\n   ${[i.c && "اللون: " + (COLOR_AR[i.c.toLowerCase()] || i.c), i.s && "المقاس: " + i.s].filter(Boolean).join(" - ")} × ${i.qty} = ${i.p * i.qty} ج.م`).join("\n");
-    const msg = `طلب جديد من موقع Eleven${res && res.ok ? ` رقم ${res.order}` : ""}\n\n${lines}\n\nعدد القطع: ${count()}\nالمنتجات: ${sub} ج.م\nالشحن: ${ship ? ship + " ج.م" : "مجاني"}\nالإجمالي: ${sub + ship} ج.م\n\nالاسم: ${fd.name}\nالموبايل: ${fd.phone}\nالمحافظة: ${fd.gov}\nالعنوان: ${fd.addr}${fd.notes ? "\nملاحظات: " + fd.notes : ""}`;
-    fbq("track", "Purchase", { currency: "EGP", value: sub + ship, num_items: count() });
+    fbq("track", "Purchase", { currency: "EGP", value: sub + ship, num_items: n });
+    const items = cart.slice();
     cart = []; saveCart();
-    location.href = `https://wa.me/${S.wa}?text=${encodeURIComponent(msg)}`;
+    if (mode === "wa") {
+      const msg = `طلب جديد من موقع Eleven${res && res.ok ? ` رقم ${res.order}` : ""}\n\n${lines}\n\nعدد القطع: ${n}\nالمنتجات: ${sub} ج.م\nالشحن: ${ship ? ship + " ج.م" : "مجاني"}\nالإجمالي: ${sub + ship} ج.م\n\nالاسم: ${fd.name}\nالموبايل: ${fd.phone}\nالمحافظة: ${fd.gov}\nالعنوان: ${fd.addr}${fd.notes ? "\nملاحظات: " + fd.notes : ""}`;
+      location.href = `https://wa.me/${S.wa}?text=${encodeURIComponent(msg)}`;
+      return;
+    }
+    const d = $("#drawer");
+    d.innerHTML = `<div class="dr-h"><h2>${t("تم استلام طلبك", "Order received")}</h2><button type="button" class="icon-btn" id="closeCart" aria-label="Close">✕</button></div>
+<div class="dr-b"><div class="box" style="margin-bottom:14px"><h3>${t("رقم الطلب", "Order number")}: ${res.order}</h3><p>${t(`شكرًا ${esc(fd.name)}! هنتواصل معاك على ${esc(fd.phone)} لتأكيد الطلب، والتوصيل من 2 لـ 5 أيام عمل.`, `Thanks ${esc(fd.name)}! We'll call ${esc(fd.phone)} to confirm. Delivery in 2 to 5 business days.`)}</p></div>
+${items.map(i => `<div class="li">${i.img ? `<img src="${esc(i.img)}" alt="">` : "<span></span>"}<div><h4>${esc(ar() ? i.ta : i.t)}</h4><small>${esc([cName(i.c), i.s].filter(Boolean).join(" / "))} × ${i.qty}</small></div><span></span></div>`).join("")}
+<div class="sum-row" style="margin-top:12px"><span>${t("المنتجات", "Items")}</span><span>${money(sub)}</span></div><div class="sum-row"><span>${t("الشحن", "Shipping")}</span><span>${ship ? money(ship) : t("مجاني", "Free")}</span></div><div class="tot" style="margin-top:6px"><span>${t("الإجمالي", "Total")}</span><span>${money(sub + ship)}</span></div></div>
+<div class="dr-f"><a class="btn" href="/">${t("كمّل تسوّق", "Continue shopping")}</a></div>`;
+    $("#closeCart").onclick = closeCart;
   }
   function closeCart() { const d = $("#drawer"); d.classList.remove("on"); d.setAttribute("aria-hidden", "true"); $("#scrim").classList.remove("on"); }
   $("#cartBtn").onclick = () => openCart();
