@@ -69,6 +69,44 @@
     return true;
   }
 
+  /* menu, search, carousels, quick add */
+  const D = window.PDATA || {};
+  const scrim = $("#scrim");
+  function openPanel(el) { closeAll(); el.classList.add("on"); el.setAttribute("aria-hidden", "false"); scrim.classList.add("on"); }
+  function closeAll() { ["#menuDrawer", "#searchPanel", "#qaSheet"].forEach(q => { const el = $(q); if (el) { el.classList.remove("on"); el.setAttribute("aria-hidden", "true"); } }); closeCart(); }
+  $("#menuBtn").onclick = () => openPanel($("#menuDrawer"));
+  $("#searchBtn").onclick = () => { openPanel($("#searchPanel")); setTimeout(() => $("#searchInput").focus(), 50); };
+  $$("[data-close]").forEach(b => b.onclick = closeAll);
+  const norm = x => String(x || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
+  $("#searchInput").oninput = e => {
+    const q = norm(e.target.value.trim());
+    const list = q.length < 2 ? [] : Object.values(D).filter(p => norm(p.ta + " " + p.t + " " + p.colors.join(" ")).includes(q)).slice(0, 12);
+    $("#searchResults").innerHTML = q.length < 2 ? "" : list.length ? list.map(p => { const v = p.v.filter(x => x.q > 0).sort((a, b) => a.p - b.p)[0] || p.v[0]; return `<a class="sr" href="/products/${p.h}/">${p.img[0] ? `<img src="${esc(p.img[0].src)}" alt="">` : "<span></span>"}<div><b>${esc(ar() ? p.ta : p.t)}</b><div class="price"><span class="now">${money(v.p)}</span></div></div></a>`; }).join("") : `<p class="note">${t("مفيش نتايج.", "No results.")}</p>`;
+  };
+  $$(".sec").forEach(sec => { const c = sec.querySelector(".carousel"); if (!c) return; sec.querySelectorAll(".arrow").forEach(b => b.onclick = () => { const w = c.clientWidth * 0.9, rtl = getComputedStyle(c).direction === "rtl"; const sign = (b.dataset.dir === "next") === rtl ? -1 : 1; c.scrollBy({ left: sign * w, behavior: "smooth" }); }); });
+  let qa = null, qsel = {}, qqty = 1;
+  const sheet = document.createElement("div"); sheet.className = "qa-sheet"; sheet.id = "qaSheet"; sheet.setAttribute("aria-hidden", "true"); sheet.setAttribute("role", "dialog"); document.body.appendChild(sheet);
+  $$(".qa").forEach(b => b.onclick = e => { e.preventDefault(); e.stopPropagation(); const p = D[b.dataset.h]; if (!p) { location.href = `/products/${b.dataset.h}/`; return; } qa = p; qqty = 1; qsel = { c: p.colors.length === 1 ? p.colors[0] : "", s: p.sizes.length === 1 ? p.sizes[0] : "" }; renderQa(); openPanel(sheet); });
+  const qCurrent = () => qa.v.find(v => v.c === (qsel.c || (qa.colors.length ? null : "")) && v.s === (qsel.s || (qa.sizes.length ? null : "")));
+  const qAvail = (k, val) => qa.v.some(v => v.q > 0 && v[k] === val && (k === "c" ? (!qsel.s || v.s === qsel.s) : (!qsel.c || v.c === qsel.c)));
+  function renderQa() {
+    const v = qCurrent(), pool = qa.v.filter(x => x.q > 0 && (!qsel.c || x.c === qsel.c) && (!qsel.s || x.s === qsel.s)), show = v || pool.sort((a, b) => a.p - b.p)[0] || qa.v[0];
+    const im = (qsel.c && qa.img.find(i => i.c === qsel.c)) || qa.img[0];
+    sheet.innerHTML = `<div class="qa-head">${im ? `<img src="${esc(im.src)}" alt="">` : "<span></span>"}<div><h3>${esc(ar() ? qa.ta : qa.t)}</h3><div class="price"><span class="now">${money(show.p)}</span>${show.cp > show.p ? `<s>${money(show.cp)}</s>` : ""}</div><a class="note" href="/products/${qa.h}/">${t("تفاصيل المنتج", "View details")}</a></div><button type="button" class="icon-btn" id="qaClose" aria-label="Close">✕</button></div>
+${qa.sizes.length ? `<div class="opt"><div class="opt-l">${t("المقاس", "Size")}</div><div class="vals">${qa.sizes.map(x => `<button type="button" class="val" data-k="s" data-v="${esc(x)}" aria-pressed="${qsel.s === x}" ${qAvail("s", x) ? "" : "disabled"}>${esc(x)}</button>`).join("")}</div></div>` : ""}
+${qa.colors.length ? `<div class="opt"><div class="opt-l">${t("اللون", "Colour")}</div><div class="vals">${qa.colors.map(x => `<button type="button" class="val" data-k="c" data-v="${esc(x)}" aria-pressed="${qsel.c === x}" ${qAvail("c", x) ? "" : "disabled"}>${esc(cName(x))}</button>`).join("")}</div></div>` : ""}
+<div class="opt"><div class="qty"><button type="button" id="qaM" aria-label="-">−</button><span>${qqty}</span><button type="button" id="qaP" aria-label="+">+</button></div></div>
+<div class="buy"><button type="button" class="btn" id="qaAdd">${t("أضف للسلة", "Add to cart")}</button></div>`;
+    sheet.querySelectorAll(".val").forEach(b => b.onclick = () => { const k = b.dataset.k; qsel[k] = qsel[k] === b.dataset.v ? "" : b.dataset.v; renderQa(); });
+    $("#qaClose").onclick = closeAll; $("#qaM").onclick = () => { if (qqty > 1) { qqty--; renderQa(); } }; $("#qaP").onclick = () => { qqty++; renderQa(); };
+    $("#qaAdd").onclick = () => { const v = qCurrent(); if (!v) { toast(t("اختار المقاس واللون الأول", "Choose your size and colour first")); return; } if (v.q <= 0) { toast(t("الاختيار ده خلص", "This option is sold out")); return; } addItem(qa, v, qqty); closeAll(); toast(t("اتضافت للسلة", "Added to cart")); };
+  }
+  function addItem(p, v, n) {
+    const key = [p.h, v.c, v.s].join("|"), ex = cart.find(i => i.key === key), q = Math.min(v.q, (ex ? ex.qty : 0) + n);
+    if (ex) ex.qty = q; else cart.push({ key, h: p.h, c: v.c, s: v.s, p: v.p, qty: q, ta: p.ta, t: p.t, img: (p.img.find(i => i.c && i.c === v.c) || p.img[0] || {}).src });
+    saveCart(); fbq("track", "AddToCart", { content_ids: [p.h], content_type: "product_group", currency: "EGP", value: v.p * n });
+  }
+
   /* cart + checkout */
   const count = () => cart.reduce((s, i) => s + i.qty, 0);
   const subtotal = () => cart.reduce((s, i) => s + i.qty * i.p, 0);
@@ -125,6 +163,6 @@ ${items.map(i => `<div class="li">${i.img ? `<img src="${esc(i.img)}" alt="">` :
   }
   function closeCart() { const d = $("#drawer"); d.classList.remove("on"); d.setAttribute("aria-hidden", "true"); $("#scrim").classList.remove("on"); }
   $("#cartBtn").onclick = () => openCart();
-  $("#scrim").onclick = closeCart;
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
+  $("#scrim").onclick = () => closeAll();
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
 })();

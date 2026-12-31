@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download missing images
         run: |
-          mkdir -p static/images
+          mkdir -p static/images static/media
           while IFS=$'\t' read -r url path; do
             [ -z "$url" ] && continue
             out="static/$path"
